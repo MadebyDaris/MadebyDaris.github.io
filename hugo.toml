@@ -30,6 +30,12 @@ tag = 'tags'
     weight = 2
 
   [[menu.main]]
+    name = "CV"
+    pre = "<span data-feather='file-text'></span>"
+    url = "/cv/"
+    weight = 2.5
+
+  [[menu.main]]
     name = "Projects"
     pre = "<span data-feather='cpu'></span>"
     url = "/projects/"

@@ -1,0 +1,22 @@
+\documentclass{article}
+\input{tikz-preamble}
+\begin{document}
+\begin{tikzpicture}[
+  cell/.style={draw=ink, minimum size=1.2cm, inner sep=0pt, font=\scriptsize}]
+  \foreach \t/\ox in {1/0, 3/6, 6/12} {
+    \begin{scope}[xshift=\ox cm]
+      \node[font=\small\bfseries] at (1.8,1.0) {cycle $t=\t$};
+      \foreach \r in {0,...,3} \foreach \c in {0,...,3} {
+        \pgfmathtruncatemacro{\k}{\t-\r-\c}
+        \ifnum\k<0
+          \node[cell, draw=muted!60, text=muted] at (\c*1.2, -\r*1.2) {waiting};
+        \else\ifnum\k<4
+          \node[cell, fill=accent!18] at (\c*1.2, -\r*1.2) {$a_{\r\k}\,b_{\k\c}$};
+        \else
+          \node[cell, fill=soft, text=muted] at (\c*1.2, -\r*1.2) {done};
+        \fi\fi
+      }
+    \end{scope}
+  }
+\end{tikzpicture}
+\end{document}

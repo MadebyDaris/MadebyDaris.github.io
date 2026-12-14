@@ -1,0 +1,49 @@
+\documentclass{article}
+\input{tikz-preamble}
+\begin{document}
+\begin{tikzpicture}[
+  pe/.style={box, minimum size=1.0cm, font=\small},
+  zero/.style={muted, font=\scriptsize},
+  val/.style={font=\scriptsize}]
+  \def\s{1.6}
+  % PEs
+  \foreach \row in {0,...,3} \foreach \col in {0,...,3}
+    \node[pe] (p\row\col) at (\col*\s, -\row*\s) {$c_{\row\col}$};
+  % links
+  \foreach \row in {0,...,3} \foreach \col in {0,...,2} {
+    \pgfmathtruncatemacro{\nxt}{\col+1}
+    \draw[arr, flowA] (p\row\col.east) -- (p\row\nxt.west);
+  }
+  \foreach \col in {0,...,3} \foreach \row in {0,...,2} {
+    \pgfmathtruncatemacro{\nxt}{\row+1}
+    \draw[arr, flowB] (p\row\col.south) -- (p\nxt\col.north);
+  }
+
+  % A streams, row r delayed by r cycles (zeros nearest the array)
+  \foreach \r in {0,...,3} {
+    \draw[arr, flowA] (-1.15, -\r*\s) -- (p\r0.west);
+    \foreach \j in {0,...,6} {
+      \pgfmathtruncatemacro{\k}{\j-\r}
+      \ifnum\k<0
+        \node[zero] at (-1.45-0.75*\j, -\r*\s) {0};
+      \else\ifnum\k<4
+        \node[val, flowA] at (-1.45-0.75*\j, -\r*\s) {$a_{\r\k}$};
+      \fi\fi
+    }
+  }
+  % B streams, column c delayed by c cycles
+  \foreach \c in {0,...,3} {
+    \draw[arr, flowB] (\c*\s, 1.05) -- (p0\c.north);
+    \foreach \j in {0,...,6} {
+      \pgfmathtruncatemacro{\k}{\j-\c}
+      \ifnum\k<0
+        \node[zero] at (\c*\s, 1.3+0.5*\j) {0};
+      \else\ifnum\k<4
+        \node[val, flowB] at (\c*\s, 1.3+0.5*\j) {$b_{\k\c}$};
+      \fi\fi
+    }
+  }
+  \node[flowA, font=\small, align=center] at (-3.2,-5.6) {rows of $A$ enter from the left\\row $r$ is delayed by $r$ cycles};
+  \node[flowB, font=\small, align=left, anchor=west] at (5.4,3.9) {columns of $B$ enter from the top\\column $c$ is delayed by $c$ cycles};
+\end{tikzpicture}
+\end{document}

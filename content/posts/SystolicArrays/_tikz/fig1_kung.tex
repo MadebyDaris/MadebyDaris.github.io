@@ -1,0 +1,29 @@
+\documentclass{article}
+\input{tikz-preamble}
+\begin{document}
+\begin{tikzpicture}[
+  mem/.style={box, fill=soft, minimum width=1.6cm, minimum height=0.9cm},
+  pe/.style={box, minimum size=0.9cm}]
+  % conventional
+  \node[font=\bfseries\small, anchor=west] at (-0.8,1.0) {Conventional};
+  \node[mem] (m1) at (0,0) {Memory};
+  \node[pe, right=1.4cm of m1] (p1) {PE};
+  \draw[arr] ([yshift=4pt]m1.east) -- ([yshift=4pt]p1.west);
+  \draw[arr] ([yshift=-4pt]p1.west) -- ([yshift=-4pt]m1.east);
+  \node[font=\small, muted, anchor=west] at ($(p1.east)+(0.5,0)$) {every operand makes a round trip: 1 fetch $\rightarrow$ 1 operation};
+  % systolic
+  \node[font=\bfseries\small, anchor=west] at (-0.8,-1.6) {Systolic};
+  \node[mem] (m2) at (0,-2.6) {Memory};
+  \node[pe, right=1.4cm of m2] (q1) {PE};
+  \node[pe, right=0.6cm of q1] (q2) {PE};
+  \node[pe, right=0.6cm of q2] (q3) {PE};
+  \node[pe, right=0.6cm of q3] (q4) {PE};
+  \node[mem, right=1.4cm of q4] (m3) {Memory};
+  \draw[arr] (m2) -- (q1);
+  \draw[arr] (q1) -- (q2); \draw[arr] (q2) -- (q3); \draw[arr] (q3) -- (q4);
+  \draw[arr] (q4) -- (m3);
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}]
+    ($(q1.south west)+(0,-0.15)$) -- ($(q4.south east)+(0,-0.15)$)
+    node[midway, below=7pt, font=\small, muted] {data is reused as it is pumped through: 1 fetch $\rightarrow$ 4 operations};
+\end{tikzpicture}
+\end{document}

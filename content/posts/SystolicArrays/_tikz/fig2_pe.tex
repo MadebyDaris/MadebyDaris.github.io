@@ -1,0 +1,39 @@
+\documentclass{article}
+\input{tikz-preamble}
+\begin{document}
+\begin{tikzpicture}[
+  op/.style={circle, draw=ink, fill=white, minimum size=0.75cm, inner sep=0pt, font=\large},
+  reg/.style={draw=ink, fill=soft, minimum width=0.9cm, minimum height=0.55cm, font=\scriptsize},
+  dot/.style={circle, fill=ink, inner sep=1.2pt}]
+  % PE boundary
+  \draw[dashed, muted, rounded corners=4pt] (-2.1,-2.3) rectangle (5.3,2.1);
+  \node[muted, font=\small, anchor=north east] at (5.25,2.05) {PE$(r,c)$};
+
+  % multiply, add, accumulator
+  \node[op] (mul) at (0,0) {$\times$};
+  \node[op] (add) at (1.7,0) {$+$};
+  \node[reg, minimum width=1.3cm] (acc) at (3.4,0) {acc (32 b)};
+  \draw[arr] (mul) -- node[above, font=\scriptsize] {16 b} (add);
+  \draw[arr] (add) -- (acc);
+  \draw[arr] (acc.north) -- ++(0,0.5) -| (add.north);
+  \draw[arr, muted] (3.4,-1.2) node[below, font=\scriptsize] {clear} -- (acc.south);
+
+  % A path: left -> right
+  \draw (-3.0,1.2) node[left, flowA] {$a_{\text{in}}$} -- (0,1.2) node[dot] (ta) {};
+  \draw[flowA, line width=0.9pt] (-3.0,1.2) -- (3.9,1.2);
+  \node[reg] (ra) at (4.4,1.2) {reg};
+  \draw[arr, flowA, line width=0.9pt] (ra.east) -- (6.1,1.2) node[right] {$a_{\text{out}}$};
+  \draw[arr, flowA] (0,1.2) -- (mul.north);
+  \node[dot, fill=flowA] at (0,1.2) {};
+
+  % B path: top -> bottom
+  \draw[flowB, line width=0.9pt] (-1.2,2.9) node[above] {$b_{\text{in}}$} -- (-1.2,-1.35);
+  \node[reg] (rb) at (-1.2,-1.65) {reg};
+  \draw[arr, flowB, line width=0.9pt] (rb.south) -- (-1.2,-3.0) node[below] {$b_{\text{out}}$};
+  \draw[arr, flowB] (-1.2,0) -- (mul.west);
+  \node[dot, fill=flowB] at (-1.2,0) {};
+
+  % result
+  \draw[arr] (acc.east) -- (6.1,0) node[right, align=left, font=\small] {$c_{rc}$\\[-2pt]{\scriptsize (drained at the end)}};
+\end{tikzpicture}
+\end{document}

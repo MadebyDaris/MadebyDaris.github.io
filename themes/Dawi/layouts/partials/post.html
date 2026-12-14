@@ -40,7 +40,7 @@
         <ul class="post-tags">
           {{ range $tag := $postTags }}
            {{ if not (in $hiddenTags $tag) }}
-             <li class="post-tag"><a href="{{ "tags/" | absLangURL }}{{ . | urlize }}">{{ . }}</a></li>
+             <li class="post-tag"><a href="{{ with site.GetPage (printf "/tags/%s" .) }}{{ .RelPermalink }}{{ else }}{{ "tags/" | absLangURL }}{{ $tag | urlize }}{{ end }}">{{ . }}</a></li>
            {{ end }}
          {{ end }}
         </ul>

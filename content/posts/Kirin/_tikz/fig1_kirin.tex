@@ -1,0 +1,31 @@
+\documentclass{article}
+\input{tikz-preamble}
+\begin{document}
+\begin{tikzpicture}[stage/.style={box, minimum height=1.1cm, font=\footnotesize},
+  chip/.style={draw=ink, rounded corners=1.5pt, font=\scriptsize\ttfamily, inner sep=2.5pt}]
+  \node[stage, fill=soft, align=left, font=\scriptsize\ttfamily, anchor=west] (py) at (0,0)
+    {@xag\_kernel\\def f(a, b, c):\\\ \ \ return (a \& b) \^{} c};
+  \node[stage, minimum width=2.3cm] (low) at (5.2,0) {lowering\\{\scriptsize Python AST $\to$ IR}};
+  % IR box with dialect chips
+  \node[box, minimum width=3.6cm, minimum height=2.5cm, fill=flowA!6] (ir) at (9.4,0) {};
+  \node[font=\footnotesize\bfseries, anchor=north] at (ir.north) {SSA IR};
+  \node[font=\scriptsize, muted, anchor=north] at ($(ir.north)+(0,-0.35)$) {statements from dialects};
+  \node[chip, fill=white] at (8.45,-0.25) {func};
+  \node[chip, fill=white] at (9.4,-0.25) {py};
+  \node[chip, fill=white] at (10.35,-0.25) {scf};
+  \node[chip, fill=accent!15] at (8.75,-0.8) {xag};
+  \node[chip, fill=flowB!15] at (9.95,-0.8) {squin};
+  \draw[arr] (py) -- (low); \draw[arr] (low) -- (ir);
+  % passes
+  \node[stage, minimum width=2.6cm] (rw) at (9.4,2.6) {rewrites\\{\scriptsize pattern rules, passes}};
+  \node[stage, minimum width=2.6cm] (an) at (9.4,-2.6) {analysis\\{\scriptsize abstract interpretation}};
+  \draw[arr] ([xshift=-0.3cm]ir.north) -- ([xshift=-0.3cm]rw.south);
+  \draw[arr] ([xshift=0.3cm]rw.south) -- ([xshift=0.3cm]ir.north);
+  \draw[arr] (ir) -- (an);
+  % back ends
+  \node[stage, minimum width=2.9cm, anchor=west] (i) at (13.0,1.25) {interpreter\\{\scriptsize run it in Python}};
+  \node[stage, minimum width=2.9cm, anchor=west] (b) at (13.0,0) {emit\\{\scriptsize QASM2, simulators, ...}};
+  \node[stage, minimum width=2.9cm, anchor=west] (t) at (13.0,-1.25) {your own target\\{\scriptsize e.g.\ toffoli-oracle's XAG}};
+  \foreach \n in {i,b,t} \draw[arr] (ir.east) -- (\n.west);
+\end{tikzpicture}
+\end{document}
